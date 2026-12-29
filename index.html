@@ -1,627 +1,501 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" class="dark">
 <head>
-  <meta charset="UTF-8" />
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>시즌 건물 계산기 · DarkWar</title>
+<!-- 자동 생성: tools/build_season_web.py - 직접 고치지 말 것 -->
+<style>
+:root {
+  --bg: #e8ebf4;
+  --frame: #f6f7fb;
+  --card: #ffffff;
+  --card-2: #f4f5fb;
+  --line: #e6e8f2;
+  --text: #262a46;
+  --text-2: #7d839e;
+  --text-3: #a7acc2;
+  --accent: #6a5cf0;
+  --accent-2: #8e7bff;
+  --accent-soft: #eeebff;
+  --good: #0aac23;      --good-bg: #e4f7e7;   --good-ink: #08731a;
+  --warn: #fbb315;      --warn-bg: #fff4d9;   --warn-ink: #8a5d00;
+  --serious: #f18a59;   --serious-bg: #fdebe2;
+  --crit: #dc3c3d;      --crit-bg: #fde6e6;   --crit-ink: #a92424;
+  --muted-bg: #eef0f6;
+  --hero: linear-gradient(115deg, #7a68f5 0%, #b49dff 26%, #f0c4ef 52%, #c9d6ff 74%, #8fe6f2 100%);
+  --promo: linear-gradient(135deg, #2fd0f0 0%, #7aa8ff 50%, #b48cff 100%);
+  --shadow: 0 6px 24px rgba(60, 64, 120, .08);
+  --radius: 18px;
+}
+html.dark {
+  --bg: #0f1122;
+  --frame: #15182c;
+  --card: #1d2039;
+  --card-2: #242846;
+  --line: #2c3052;
+  --text: #e9eaf6;
+  --text-2: #9ea3c2;
+  --text-3: #6c7194;
+  --accent: #8e80ff;
+  --accent-2: #a597ff;
+  --accent-soft: #2c2a55;
+  --good-bg: #123a1d;   --good-ink: #6ee07e;
+  --warn-bg: #3d3112;   --warn-ink: #ffd36b;
+  --serious-bg: #3e2619;
+  --crit-bg: #3f1b1f;   --crit-ink: #ff8d8d;
+  --muted-bg: #2a2e4d;
+  --hero: linear-gradient(115deg, #3b2f8f 0%, #5b3f9c 30%, #7a3f86 55%, #2b4c86 80%, #1f6c7d 100%);
+  --shadow: 0 6px 24px rgba(0, 0, 0, .35);
+}
 
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>정화온실 계산기 / Purification Greenhouse Calculator</title>
-  <style>
-    :root {
-      --bg: #08111f;
-      --panel: rgba(10, 18, 34, 0.88);
-      --panel-2: rgba(255,255,255,0.04);
-      --line: rgba(255,255,255,0.12);
-      --text: #e5eefc;
-      --muted: #9db0cb;
-      --shadow: 0 18px 50px rgba(0,0,0,0.35);
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: Inter, Pretendard, "Noto Sans KR", system-ui, -apple-system, sans-serif;
-      background:
-        radial-gradient(circle at top, #15284d 0%, rgba(21,40,77,0.25) 22%, transparent 45%),
-        linear-gradient(180deg, #050a14, #08111f 28%, #0b1220);
-      color: var(--text);
-      min-height: 100vh;
-      transition: direction 0.3s;
-    }
-    .app {
-      max-width: 860px;
-      margin: 0 auto;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-      min-height: 100vh;
-    }
-    .panel {
-      background: var(--panel);
-      border: 1px solid var(--line);
-      border-radius: 28px;
-      box-shadow: var(--shadow);
-      backdrop-filter: blur(12px);
-    }
-    .sidebar {
-      padding: 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-    
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--text); min-height: 100vh;
+  font: 14px/1.5 Pretendard, "Noto Sans KR", "Malgun Gothic", system-ui, -apple-system, sans-serif; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 18px 16px 40px; }
+.top { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+.top h1 { margin: 0; font-size: 20px; }
+.top p { margin: 2px 0 0; color: var(--text-3); font-size: 12.5px; }
+.top .sp { flex: 1; }
+.top select, .top button { height: 34px; border-radius: 10px; border: 1px solid var(--line); background: var(--card);
+  color: var(--text); padding: 0 10px; font: inherit; font-size: 13px; cursor: pointer; }
+.foot { margin-top: 18px; color: var(--text-3); font-size: 12px; text-align: center; }
 
-    /* 상단 영역 (탭 + 언어선택) */
-    .header-area {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 1px solid var(--line);
-      padding-bottom: 14px;
-      gap: 12px;
-    }
-    .nav-tabs {
-      flex: 1;
-      display: flex;
-    }
-    .nav-tab {
-      text-align: center;
-      text-decoration: none;
-      padding: 9px 16px;
-      border-radius: 12px;
-      font-size: 0.9rem;
-      font-weight: 700;
-      background: rgba(96,165,250,0.18);
-      border: 1px solid rgba(96,165,250,0.45);
-      color: #93c5fd;
-      cursor: default;
-    }
-    .lang-select {
-      padding: 8px 12px;
-      border-radius: 12px;
-      background: rgba(255,255,255,0.06);
-      border: 1px solid var(--line);
-      color: var(--text);
-      font-family: inherit;
-      font-size: 0.9rem;
-      outline: none;
-      cursor: pointer;
-      transition: border-color .15s;
-    }
-    .lang-select:focus {
-      border-color: rgba(96,165,250,0.6);
-    }
-    .lang-select option {
-      background: var(--bg);
-      color: var(--text);
-    }
-
-    /* 페이지 헤더 */
-    .page-header { }
-    .page-header h1 {
-      margin: 0 0 6px;
-      font-size: 1.4rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-    }
-    .formula-badge {
-      padding: 10px 14px;
-      border-radius: 14px;
-      border: 1px solid var(--line);
-      background: var(--panel-2);
-      font-size: 0.82rem;
-      color: var(--muted);
-      line-height: 1.6;
-    }
-    .formula-badge strong {
-      color: var(--text);
-      font-weight: 700;
-      display: block;
-      margin-top: 2px;
-    }
-
-    /* 계산기 그리드 */
-    .calc-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 14px;
-    }
-    @media (max-width: 640px) {
-      .calc-grid { grid-template-columns: 1fr; }
-    }
-
-    /* 섹션 */
-    .section {
-      padding: 14px;
-      border: 1px solid var(--line);
-      border-radius: 18px;
-      background: var(--panel-2);
-    }
-    .section h2 {
-      margin: 0 0 12px;
-      font-size: 0.98rem;
-      font-weight: 700;
-      color: var(--text);
-    }
-
-    /* 입력 필드 */
-    .field {
-      display: block;
-      margin-bottom: 14px;
-    }
-    .field:last-child { margin-bottom: 0; }
-    .field-label {
-      display: block;
-      margin-bottom: 6px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      color: var(--muted);
-    }
-    input[type="text"] {
-      width: 100%;
-      padding: 11px 14px;
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      background: rgba(255,255,255,0.06);
-      color: var(--text);
-      font-size: 1rem;
-      font-family: inherit;
-      outline: none;
-      transition: border-color .15s, box-shadow .15s;
-    }
-    input[type="text"]:focus {
-      border-color: rgba(96,165,250,0.6);
-      box-shadow: 0 0 0 3px rgba(96,165,250,0.12);
-    }
-    .help-text {
-      margin-top: 5px;
-      font-size: 0.78rem;
-      color: var(--muted);
-    }
-
-    /* 결과 박스 */
-    .result-stack { display: grid; gap: 10px; }
-    .result-box {
-      padding: 12px 14px;
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      background: rgba(255,255,255,0.04);
-    }
-    .result-label {
-      font-size: 0.82rem;
-      color: var(--muted);
-      margin-bottom: 4px;
-    }
-    .result-value {
-      font-size: 1.5rem;
-      font-weight: 800;
-      line-height: 1.25;
-      word-break: break-word;
-      color: var(--text);
-    }
-    .result-box.highlight {
-      background: rgba(96,165,250,0.12);
-      border-color: rgba(96,165,250,0.35);
-    }
-    .result-box.highlight .result-label {
-      color: rgba(147,197,253,0.8);
-    }
-    .result-box.highlight .result-value {
-      color: #93c5fd;
-      font-size: 1.8rem;
-    }
-    .result-subvalue {
-      margin-top: 6px;
-      font-size: 0.82rem;
-      color: var(--muted);
-    }
-
-    /* 수식 표시 */
-    .expr-box {
-      margin-top: 10px;
-      padding: 10px 14px;
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      background: var(--panel-2);
-      font-size: 0.82rem;
-      line-height: 1.6;
-      color: var(--muted);
-    }
-    .expr-box strong {
-      color: var(--text);
-      font-weight: 700;
-      display: block;
-      margin-top: 4px;
-      word-break: break-word;
-    }
-  </style>
+</style>
 </head>
 <body>
-  <div class="app">
-    <div class="panel sidebar">
+<div class="wrap">
+  <div class="top">
+    <div><h1>시즌 건물 계산기</h1><p>시즌 건물 목표 레벨까지 필요한 공룡 비늘·항독 포자와 남은 시간을 계산합니다</p></div>
+    <div class="sp"></div>
+    <select id="lang" data-notr aria-label="Language"></select>
+    <button id="theme" type="button" aria-label="Theme">◐</button>
+  </div>
+  <div id="app"></div>
+  <div class="foot">엑셀 기준 기본 수치입니다 (버프·할인 미적용)</div>
+</div>
+<script>
+/* 다국어: 화면에 나온 한국어 글자를 고른 언어로 바꾼다.
+   번역표는 i18n/<언어>.js (tools/i18n_translate.py 가 만듦). 키 = 한국어 원문, {0} {1} = 바뀌는 값. */
+"use strict";
 
+// 번역이 끝난 언어만 목록에 넣는다 (준비 중: zh-TW es pt de ru tr id vi th → tools/i18n_translate.py 로 만든 뒤 추가)
+const LANG_LIST = [
+  ["ko", "한국어"], ["en", "English"], ["ja", "日本語"], ["zh-CN", "简体中文"], ["fr", "Français"], ["ar", "العربية"],
+];
+const RTL = new Set(["ar"]);
+const HANGUL = /[가-힣]/;
 
-      <div class="header-area">
-        <div class="nav-tabs">
-          <div class="nav-tab" id="t_tab_title">💧 정화온실 계산기</div>
-        </div>
-        <select class="lang-select" onchange="changeLang(this.value)">
-          <option value="ko">🇰🇷 한국어</option>
-          <option value="en">🇺🇸 English</option>
-          <option value="ja">🇯🇵 日本語</option>
-          <option value="zh">🇨🇳 中文</option>
-          <option value="vi">🇻🇳 Tiếng Việt</option>
-          <option value="tr">🇹🇷 Türkçe</option>
-          <option value="ar">🇸🇦 العربية</option>
-        </select>
-      </div>
+function I18N_LOAD(lang, table) { I18N._tables[lang] = table; }
 
-      <div class="page-header">
-        <h1 id="t_page_title">정화온실 계산기</h1>
-        <div class="formula-badge">
-          <span id="t_formula_badge">계산식:</span>
-          <strong id="t_formula_text">(필요한 정화온실 − 현재 정화온실) ÷ 정화온실 생산량</strong>
-        </div>
-      </div>
+const I18N = {
+  lang: "ko", _tables: {}, _dict: null, _pats: [], _cache: new Map(), _obs: null,
 
-      <div class="calc-grid">
-        <section class="section">
-          <h2 id="t_section_input">입력</h2>
-          <label class="field">
-            <span class="field-label" id="t_req_label">필요한 정화온실</span>
-            <input id="required" type="text" inputmode="numeric" placeholder="예: 170000" />
-          </label>
-          <label class="field">
-            <span class="field-label" id="t_cur_label">현재 정화온실</span>
-            <input id="current" type="text" inputmode="numeric" placeholder="예: 13438" />
-          </label>
-          <label class="field">
-            <span class="field-label" id="t_temple_label">정화온실 생산량</span>
-            <input id="temple" type="text" inputmode="numeric" placeholder="예: 57000" />
-            <div class="help-text" id="t_temple_help">예시: 57k/h → 57000</div>
-          </label>
-        </section>
+  guess() {
+    const n = (navigator.language || "ko").toLowerCase();
+    if (n.startsWith("zh")) return /tw|hk|hant/.test(n) ? "zh-TW" : "zh-CN";
+    const base = n.split("-")[0];
+    return LANG_LIST.some(([c]) => c === base) ? base : "en";
+  },
 
-        <section class="section">
-          <h2 id="t_section_result">계산 결과</h2>
-          <div class="result-stack">
-            <div class="result-box">
-              <div class="result-label" id="t_res_remain">부족한 정화온실</div>
-              <div class="result-value" id="remainingNeeded">-</div>
-            </div>
-            <div class="result-box">
-              <div class="result-label" id="t_res_prod">총 생산량 / 시간</div>
-              <div class="result-value" id="totalProduction">-</div>
-            </div>
-            <div class="result-box highlight">
-              <div class="result-label" id="t_res_dur">완료까지 남은 시간</div>
-              <div class="result-value" id="duration">-</div>
-              <div class="result-subvalue" id="finishTime">예상 완료 시각: -</div>
-              <div class="result-subvalue" id="rawHours">소수 시간값: -</div>
-            </div>
-          </div>
-          <div class="expr-box">
-            <span id="t_res_expr">현재 예시 기준 계산:</span>
-            <strong id="expression">-</strong>
-          </div>
-        </section>
-      </div></div></div><script>
-    // --- 다국어 데이터 (i18n) ---
-    const i18n = {
-      ko: {
-        tab_title: "💧 정화온실 계산기",
-        page_title: "정화온실 계산기",
-        formula_badge: "계산식:",
-        formula_text: "(필요한 정화온실 − 현재 정화온실) ÷ 정화온실 생산량",
-        section_input: "입력",
-        req_label: "필요한 정화온실",
-        cur_label: "현재 정화온실",
-        temple_label: "정화온실 생산량",
-        temple_help: "예시: 57k/h → 57000",
-        section_result: "계산 결과",
-        res_remain: "부족한 정화온실",
-        res_prod: "총 생산량 / 시간",
-        res_dur: "완료까지 남은 시간",
-        res_finish: "예상 완료 시각: ",
-        res_raw: "소수 시간값: ",
-        res_expr: "현재 예시 기준 계산:",
-        time_day: "일",
-        time_hour: "시간",
-        time_min: "분",
-        ph_req: "예: 170000",
-        ph_cur: "예: 13438",
-        ph_temple: "예: 57000"
-      },
-      en: {
-        tab_title: "💧 Purification Greenhouse",
-        page_title: "Purification Greenhouse Calculator",
-        formula_badge: "Formula:",
-        formula_text: "(Required Purification Greenhouse − Current Purification Greenhouse) ÷ Purification Greenhouse Production",
-        section_input: "Input",
-        req_label: "Required Purification Greenhouse",
-        cur_label: "Current Purification Greenhouse",
-        temple_label: "Purification Greenhouse Production",
-        temple_help: "e.g.: 57k/h → 57000",
-        section_result: "Result",
-        res_remain: "Remaining Required",
-        res_prod: "Total Production / h",
-        res_dur: "Time Remaining",
-        res_finish: "Estimated Finish: ",
-        res_raw: "Raw Hours: ",
-        res_expr: "Current Calculation:",
-        time_day: "d",
-        time_hour: "h",
-        time_min: "m",
-        ph_req: "e.g., 170000",
-        ph_cur: "e.g., 13438",
-        ph_temple: "e.g., 57000"
-      },
-      ja: {
-        tab_title: "💧 浄化温室計算機",
-        page_title: "浄化温室計算機",
-        formula_badge: "計算式:",
-        formula_text: "(必要な浄化温室 − 現在の浄化温室) ÷ 浄化温室の生産量",
-        section_input: "入力",
-        req_label: "必要な浄化温室",
-        cur_label: "現在の浄化温室",
-        temple_label: "浄化温室の生産量",
-        temple_help: "例: 57k/h → 57000",
-        section_result: "計算結果",
-        res_remain: "不足している浄化温室",
-        res_prod: "総生産量 / 時間",
-        res_dur: "完了までの残り時間",
-        res_finish: "予想完了時刻: ",
-        res_raw: "少数時間: ",
-        res_expr: "現在の計算:",
-        time_day: "日",
-        time_hour: "時間",
-        time_min: "分",
-        ph_req: "例: 170000",
-        ph_cur: "例: 13438",
-        ph_temple: "例: 57000"
-      },
-      zh: {
-        tab_title: "💧 净化温室计算器",
-        page_title: "净化温室计算器",
-        formula_badge: "计算公式:",
-        formula_text: "(所需净化温室 − 当前净化温室) ÷ 净化温室产量",
-        section_input: "输入",
-        req_label: "所需净化温室",
-        cur_label: "当前净化温室",
-        temple_label: "净化温室产量",
-        temple_help: "例：57k/h → 57000",
-        section_result: "计算结果",
-        res_remain: "缺少净化温室",
-        res_prod: "总产量 / 小时",
-        res_dur: "剩余时间",
-        res_finish: "预计完成时间: ",
-        res_raw: "小数时间值: ",
-        res_expr: "当前计算示例:",
-        time_day: "天",
-        time_hour: "小时",
-        time_min: "分钟",
-        ph_req: "例: 170000",
-        ph_cur: "例: 13438",
-        ph_temple: "例: 57000"
-      },
-      vi: {
-        tab_title: "💧 Máy tính Nhà kính Thanh lọc",
-        page_title: "Máy tính Nhà kính Thanh lọc",
-        formula_badge: "Công thức:",
-        formula_text: "(Nhà kính Thanh lọc Cần thiết − Nhà kính Thanh lọc Hiện tại) ÷ Sản lượng Nhà kính Thanh lọc",
-        section_input: "Đầu vào",
-        req_label: "Nhà kính Thanh lọc Cần thiết",
-        cur_label: "Nhà kính Thanh lọc Hiện tại",
-        temple_label: "Sản lượng Nhà kính Thanh lọc",
-        temple_help: "VD: 57k/h → 57000",
-        section_result: "Kết quả",
-        res_remain: "Nhà kính Thanh lọc Còn thiếu",
-        res_prod: "Tổng Sản xuất / Giờ",
-        res_dur: "Thời gian Còn lại",
-        res_finish: "Dự kiến Hoàn thành: ",
-        res_raw: "Giờ Thập phân: ",
-        res_expr: "Ví dụ Tính toán hiện tại:",
-        time_day: " ngày",
-        time_hour: " giờ",
-        time_min: " phút",
-        ph_req: "VD: 170000",
-        ph_cur: "VD: 13438",
-        ph_temple: "VD: 57000"
-      },
-      tr: {
-        tab_title: "💧 Arıtma Serası Hesaplayıcı",
-        page_title: "Arıtma Serası Hesaplayıcı",
-        formula_badge: "Formül:",
-        formula_text: "(Gerekli Arıtma Serası − Mevcut Arıtma Serası) ÷ Arıtma Serası Üretimi",
-        section_input: "Girdi",
-        req_label: "Gerekli Arıtma Serası",
-        cur_label: "Mevcut Arıtma Serası",
-        temple_label: "Arıtma Serası Üretimi",
-        temple_help: "Örn: 57k/h → 57000",
-        section_result: "Sonuç",
-        res_remain: "Eksik Arıtma Serası",
-        res_prod: "Toplam Üretim / Saat",
-        res_dur: "Kalan Süre",
-        res_finish: "Tahmini Bitiş: ",
-        res_raw: "Ondalık Saat: ",
-        res_expr: "Mevcut Hesaplama:",
-        time_day: " gün",
-        time_hour: " saat",
-        time_min: " dakika",
-        ph_req: "Örn: 170000",
-        ph_cur: "Örn: 13438",
-        ph_temple: "Örn: 57000"
-      },
-      ar: {
-        tab_title: "💧 حاسبة دفيئة التنقية",
-        page_title: "حاسبة دفيئة التنقية",
-        formula_badge: "المعادلة:",
-        formula_text: "(دفيئة التنقية المطلوبة − دفيئة التنقية الحالية) ÷ إنتاج دفيئة التنقية",
-        section_input: "إدخال",
-        req_label: "دفيئة التنقية المطلوبة",
-        cur_label: "دفيئة التنقية الحالية",
-        temple_label: "إنتاج دفيئة التنقية",
-        temple_help: "مثال: 57k/h → 57000",
-        section_result: "النتيجة",
-        res_remain: "دفيئة التنقية المتبقية",
-        res_prod: "إجمالي الإنتاج / ساعة",
-        res_dur: "الوقت المتبقي",
-        res_finish: "الانتهاء المتوقع: ",
-        res_raw: "القيمة العشرية للساعات: ",
-        res_expr: "الحساب الحالي:",
-        time_day: " يوم",
-        time_hour: " ساعة",
-        time_min: " دقيقة",
-        ph_req: "مثال: 170000",
-        ph_cur: "مثال: 13438",
-        ph_temple: "مثال: 57000"
-      }
-    };
-
-    let currentLang = 'ko';
-
-    function changeLang(lang) {
-      currentLang = lang;
-      const t = i18n[lang];
-      
-      // 아랍어 선택 시 RTL(우측에서 좌측으로) 모드 적용
-      if (lang === 'ar') {
-        document.body.dir = 'rtl';
-      } else {
-        document.body.dir = 'ltr';
-      }
-      
-      document.getElementById('t_tab_title').innerText = t.tab_title;
-      document.getElementById('t_page_title').innerText = t.page_title;
-      document.getElementById('t_formula_badge').innerText = t.formula_badge;
-      document.getElementById('t_formula_text').innerText = t.formula_text;
-      document.getElementById('t_section_input').innerText = t.section_input;
-      document.getElementById('t_req_label').innerText = t.req_label;
-      document.getElementById('t_cur_label').innerText = t.cur_label;
-      document.getElementById('t_temple_label').innerText = t.temple_label;
-      document.getElementById('t_temple_help').innerText = t.temple_help;
-      document.getElementById('t_section_result').innerText = t.section_result;
-      document.getElementById('t_res_remain').innerText = t.res_remain;
-      document.getElementById('t_res_prod').innerText = t.res_prod;
-      document.getElementById('t_res_dur').innerText = t.res_dur;
-      document.getElementById('t_res_expr').innerText = t.res_expr;
-
-      // Placeholder 변경
-      document.getElementById('required').placeholder = t.ph_req;
-      document.getElementById('current').placeholder = t.ph_cur;
-      document.getElementById('temple').placeholder = t.ph_temple;
-      
-      // 텍스트 변환 후 즉시 결과도 언어에 맞게 갱신
-      update();
-    }
-
-    // --- 계산 로직 ---
-    function parseNumber(value) {
-      if (value === "") return 0;
-      const cleaned = String(value).replace(/[\,\s]/g, "");
-      const num = Number(cleaned);
-      return Number.isFinite(num) ? num : 0;
-    }
-
-    function formatNumber(num) {
-      if (!Number.isFinite(num)) return "-";
-      return new Intl.NumberFormat("en-US").format(Math.round(num));
-    }
-
-    function formatDuration(hours, t) {
-      if (!Number.isFinite(hours) || hours < 0) return "-";
-      if (hours === 0) return `0${t.time_hour} 0${t.time_min}`;
-
-      const totalMinutes = Math.ceil(hours * 60);
-      const days = Math.floor(totalMinutes / (24 * 60));
-      const remainAfterDays = totalMinutes % (24 * 60);
-      const hrs = Math.floor(remainAfterDays / 60);
-      const mins = remainAfterDays % 60;
-
-      const parts = [];
-      if (days > 0) parts.push(days + t.time_day);
-      parts.push(hrs + t.time_hour);
-      parts.push(mins + t.time_min);
-      return parts.join(" ");
-    }
-
-    function formatFinishTime(hours) {
-      if (!Number.isFinite(hours)) return "-";
-      const now = new Date();
-      // 브라우저 로컬 시간에 맞춰서 표시
-      const finish = new Date(now.getTime() + hours * 60 * 60 * 1000);
-
-      const year = finish.getFullYear();
-      const month = String(finish.getMonth() + 1).padStart(2, "0");
-      const date = String(finish.getDate()).padStart(2, "0");
-      const hour = String(finish.getHours()).padStart(2, "0");
-      const minute = String(finish.getMinutes()).padStart(2, "0");
-
-      return `${year}-${month}-${date} ${hour}:${minute}`;
-    }
-
-    const requiredEl = document.getElementById("required");
-    const currentEl = document.getElementById("current");
-    const templeEl = document.getElementById("temple");
-
-    const STORAGE_KEY = "darkwar_sacred_calculator_v2_inputs";
-
-    function saveInputs() {
-      const data = {
-        required: requiredEl.value,
-        current: currentEl.value,
-        temple: templeEl.value
-      };
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-      } catch (error) {
-        console.warn("입력값 저장 실패", error);
-      }
-    }
-
-    function loadInputs() {
-      try {
-        const saved = localStorage.getItem(STORAGE_KEY);
-        if (!saved) return;
-        const data = JSON.parse(saved);
-        requiredEl.value = data.required || "";
-        currentEl.value = data.current || "";
-        templeEl.value = data.temple || "";
-      } catch (error) {
-        console.warn("저장된 입력값 불러오기 실패", error);
-      }
-    }
-
-    function update() {
-      const requiredNum = parseNumber(requiredEl.value);
-      const currentNum = parseNumber(currentEl.value);
-      const templeNum = parseNumber(templeEl.value);
-
-      const totalProduction = templeNum; // 오아시스 제거됨
-      const remainingNeeded = Math.max(requiredNum - currentNum, 0);
-      const rawHours = totalProduction > 0 ? remainingNeeded / totalProduction : NaN;
-
-      const t = i18n[currentLang];
-
-      document.getElementById("remainingNeeded").textContent = formatNumber(remainingNeeded);
-      document.getElementById("totalProduction").textContent = `${formatNumber(totalProduction)}/h`;
-      
-      document.getElementById("duration").textContent = formatDuration(rawHours, t);
-      document.getElementById("finishTime").textContent = `${t.res_finish}${formatFinishTime(rawHours)}`;
-      document.getElementById("rawHours").textContent = `${t.res_raw}${Number.isFinite(rawHours) ? rawHours.toFixed(2) : "-"} ${t.time_hour}`;
-      
-      document.getElementById("expression").textContent =
-        `(${formatNumber(requiredNum)} - ${formatNumber(currentNum)}) / ${formatNumber(templeNum)}`;
-
-      saveInputs();
-    }
-
-    [requiredEl, currentEl, templeEl].forEach((el) => {
-      el.addEventListener("input", update);
-      el.addEventListener("change", update);
+  load(lang) {
+    return new Promise((res) => {
+      if (lang === "ko" || this._tables[lang]) return res(true);
+      const s = document.createElement("script");
+      s.src = `i18n/${lang}.js`; s.onload = () => res(true); s.onerror = () => res(false);
+      document.head.appendChild(s);
     });
+  },
 
-    loadInputs();
-    changeLang('ko'); // 초기 언어 설정
-  </script>
+  async use(lang) {
+    if (!LANG_LIST.some(([c]) => c === lang)) lang = "ko";
+    if (lang !== "ko" && !(await this.load(lang))) lang = "ko";
+    this.lang = lang;
+    document.documentElement.lang = lang;
+    document.documentElement.dir = RTL.has(lang) ? "rtl" : "ltr";
+    this._cache.clear();
+    if (lang === "ko") { this._dict = null; this._pats = []; return; }
+    this._dict = this._tables[lang] || {};
+    this._pats = [];
+    for (const [k, v] of Object.entries(this._dict)) {
+      if (!/\{\d+\}/.test(k)) continue;
+      const lits = k.split(/\{\d+\}/);
+      const longest = lits.reduce((a, b) => (b.length > a.length ? b : a), "");
+      if (!HANGUL.test(longest)) continue;
+      const order = [...k.matchAll(/\{(\d+)\}/g)].map((m) => +m[1]);
+      const re = new RegExp("^" + lits.map((x) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("(.+?)") + "$", "s");
+      this._pats.push({ re, order, v, hint: longest, len: k.length });
+    }
+    this._pats.sort((a, b) => b.len - a.len);  // 긴(구체적인) 문장부터
+    this.translateTree(document.body);
+    if (!this._obs) {
+      this._obs = new MutationObserver((ms) => {
+        if (!this._dict) return;
+        for (const m of ms) {
+          if (m.type === "characterData") this._node(m.target);
+          else if (m.type === "attributes") this._attrs(m.target);
+          else m.addedNodes.forEach((n) => this.translateTree(n));
+        }
+      });
+      this._obs.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["placeholder", "title"] });
+    }
+  },
+
+  /** 문장 하나 번역 (모르면 원문 그대로) */
+  t(s, depth = 0) {
+    if (!this._dict || s == null) return s;
+    s = String(s);
+    if (!HANGUL.test(s)) return s;
+    const lead = s.match(/^\s*/)[0], trail = s.match(/\s*$/)[0];
+    const core = s.trim().replace(/\s+/g, " ");
+    if (!core) return s;
+    let out = this._cache.get(core);
+    if (out === undefined) {
+      out = this._core(core, depth);
+      if (this._cache.size > 5000) this._cache.clear();
+      this._cache.set(core, out);
+    }
+    return lead + out + trail;
+  },
+
+  _core(s, depth) {
+    const d = this._dict;
+    if (d[s] !== undefined) return d[s];
+    if (depth > 3) return s;
+    // 로그 앞머리 ('  - ', '── ', '→ ') 떼고
+    const pre = s.match(/^([\-─→•·]+\s*)/);
+    if (pre) { const r = this.t(s.slice(pre[0].length), depth + 1); if (r !== s.slice(pre[0].length)) return pre[0] + r; }
+    // 후보를 여러 개 만들어 '남은 한국어가 가장 적고, 값 자리가 가장 짧은' 것을 고른다
+    const cands = [];
+    let found = 0;
+    for (const p of this._pats) {
+      if (found >= 6) break;
+      if (!s.includes(p.hint)) continue;
+      const m = s.match(p.re);
+      if (!m) continue;
+      found++;
+      const groups = m.slice(1);
+      const vals = groups.map((x) => this.t(x, depth + 1));
+      const out = p.v.replace(/\{(\d+)\}/g, (_, i) => { const j = p.order.indexOf(+i); return j >= 0 && vals[j] !== undefined ? vals[j] : _; });
+      cands.push({ out, sp: groups.reduce((a, g) => a + (g.match(/\s/g) || []).length + (HANGUL.test(g) ? 1 : 0), 0) });
+    }
+    for (const sep of [" · ", " → ", " | ", " / ", ", ", "  ", ": ", " "]) {
+      if (!s.includes(sep)) continue;
+      const parts = s.split(sep);
+      const tr = parts.map((x) => this.t(x, depth + 1));
+      if (tr.some((x, i) => x !== parts[i])) cands.push({ out: tr.join(sep), sp: 0.5 });
+    }
+    if (!cands.length) return s;
+    const ko = (x) => (x.match(/[가-힣]/g) || []).length;
+    cands.sort((a, b) => ko(a.out) - ko(b.out) || a.sp - b.sp);
+    return cands[0].out;
+  },
+
+  _skip(el) {
+    for (let e = el; e && e !== document.body; e = e.parentElement) {
+      const tg = e.tagName;
+      if (tg === "SCRIPT" || tg === "STYLE" || tg === "TEXTAREA" || (e.dataset && e.dataset.notr !== undefined)) return true;
+    }
+    return false;
+  },
+  _node(n) {
+    const v = n.nodeValue;
+    if (!v || !HANGUL.test(v) || this._skip(n.parentElement)) return;
+    const r = this.t(v);
+    if (r !== v) n.nodeValue = r;
+  },
+  _attrs(el) {
+    if (!el.getAttribute) return;
+    for (const a of ["placeholder", "title"]) {
+      const v = el.getAttribute(a);
+      if (v && HANGUL.test(v)) { const r = this.t(v); if (r !== v) el.setAttribute(a, r); }
+    }
+  },
+  translateTree(root) {
+    if (!this._dict || !root) return;
+    if (root.nodeType === 3) return this._node(root);
+    if (root.nodeType !== 1 || this._skip(root)) return;
+    this._attrs(root);
+    root.querySelectorAll("[placeholder],[title]").forEach((e) => this._attrs(e));
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    while (w.nextNode()) nodes.push(w.currentNode);
+    nodes.forEach((n) => this._node(n));
+  },
+};
+
+// 확인·입력 창 글자도 번역
+(() => {
+  const c = window.confirm.bind(window), a = window.alert.bind(window), p = window.prompt.bind(window);
+  window.confirm = (m) => c(I18N.t(m));
+  window.alert = (m) => a(I18N.t(m));
+  window.prompt = (m, d) => p(I18N.t(m), d);
+})();
+
+I18N_LOAD("en", {"31레벨부터는 산업 단계입니다: 레벨 = 30 + (산업 단계 − 1) × 5 + 칸. 예) 산업 3단계 2칸 = 42":"From Lv.31, it's Industrial Age: Lv = 30 + (Industrial Age − 1) × 5 + slot. e.g., Industrial 3rd stage 2 slots = 42","3단계":"Step 3","57k, 1.2M 처럼 게임 표기 그대로 넣어도 됩니다":"You can use the game's notation like 57k, 1.2M","Lv.{0}: {1} Lv.{2} 필요 (지금 계획 Lv.{3})":"Lv.{0}: {1} Lv.{2} required (current plan Lv.{3})","{0} Lv.{1}: {2} Lv.{3} 필요 (지금 계획 Lv.{4})":"{0} Lv.{1}: {2} Lv.{3} required (current plan Lv.{4})","{0}시간 {1}분":"{0}h {1}m","{0}일":"{0}d","{0}칸":"{0} slots","건물":"Building","건물 레벨 입력을 모두 지울까요?":"Clear all building level inputs?","건물 목록":"Building list","계산기":"Calculator","공룡 비늘":"Dinosaur Scale","공룡 사냥 포대":"Dinosaur Hunt Mortar","그대로":"As is","기본":"Default","다른 조건: {0} Lv.":"Other condition: {0} Lv.","다른 조건: {0} Lv.{1}":"Other condition: {0} Lv.{1}","레벨 입력 지우기":"Clear level input","목재":"Wood","목표":"Target","목표 레벨":"Target Level","목표 레벨을 넣어 주세요":"Please enter target level","방어 시설":"Defense Facility","번":"No.","보유":"Owned","보유 {0}":"Owned {0}","보유량":"Owned","보유량 · 생산량":"Owned · Production","부족":"Insufficient","분":"min","사용":"Use","산업":"Industry","산업 {0}":"Industry {0}","산업{0}":"Industry{0}","선행 조건":"Prerequisite","시간":"Time","시간 {0}분":"Time {0} min","시간당 생산량 (정화 온실 합계)":"Production per hour (Total Purification Greenhouse)","시즌 건물 계산기":"Season Building Calculator","시즌 건물 레벨":"Season Building Level","시즌 건물 목표 레벨까지 필요한 공룡 비늘·항독 포자와 남은 시간을 계산합니다":"Calculates the Dinosaur Scales and Antidote Spores needed to reach target season building levels, and the time remaining","엑셀 기준 기본 수치입니다 (버프·할인 미적용)":"Base stats (Excel, no buffs/discounts)","연구소":"Laboratory","예상 완료 시각:":"Estimated completion:","예상 완료 시각: {0}":"Estimated completion: {0}","와치타워":"Watch Tower","일":"Day","일반 건물 레벨":"General Building Level","입력":"Input","저장":"Save","전기":"Electricity","정밀 부품":"Precision Parts","정보 센터":"Info Center","정화 온실 I":"Purification Greenhouse I","정화 온실 II":"Purification Greenhouse II","정화 온실 III":"Purification Greenhouse III","정화 온실 IV":"Purification Greenhouse IV","정화 온실(주간 카드)":"Purification Greenhouse (Weekly Card)","지금 바로 가능":"Available now","철괴":"Iron Ingot","충분":"Enough","칸":"Slot","필요 {0} · 보유":"Need {0} · Owned","필요 {0} · 보유 {1}":"Need {0} · Owned {1}","한국어":"Korean","항독 연구소":"Antidote Research Lab","항독 포자":"Antidote Spores","항독 포자 생산량":"Antidote Spore Production","항독 포자 생산량을 넣어 주세요":"Please enter Antidote Spore Production","항독 포자가 모일 때까지":"Until enough Antidote Spores","현재":"Current","현재 레벨":"Current Level","현재 레벨과 목표 레벨을 넣으면 필요한 자원을 계산합니다. 목표를 비우면 그 건물은 계산하지 않습니다":"Enter current and target levels to calculate required resources. Leave target blank to skip that building.","화면":"Screen"});
+I18N_LOAD("ja", {"31레벨부터는 산업 단계입니다: 레벨 = 30 + (산업 단계 − 1) × 5 + 칸. 예) 산업 3단계 2칸 = 42":"31レベルからは産業段階です: レベル = 30 + (産業段階 − 1) × 5 + マス. 例) 産業3段階2マス = 42","3단계":"ステージ3","57k, 1.2M 처럼 게임 표기 그대로 넣어도 됩니다":"57k、1.2M のようにゲーム表記のまま入れても構いません","Lv.{0}: {1} Lv.{2} 필요 (지금 계획 Lv.{3})":"Lv.{0}: {1} Lv.{2} 必要 (現在計画 Lv.{3})","{0} Lv.{1}: {2} Lv.{3} 필요 (지금 계획 Lv.{4})":"{0} Lv.{1}: {2} Lv.{3} 必要 (現在計画 Lv.{4})","{0}시간 {1}분":"{0}時間 {1}分","{0}일":"{0}日","{0}칸":"{0}枠","건물":"建物","건물 레벨 입력을 모두 지울까요?":"建物レベル入力をすべて削除しますか？","건물 목록":"建物一覧","계산기":"電卓","공룡 비늘":"恐竜の鱗","공룡 사냥 포대":"恐竜狩り砲台","그대로":"そのまま","기본":"基本","다른 조건: {0} Lv.":"別条件: {0} Lv.","다른 조건: {0} Lv.{1}":"別条件: {0} Lv.{1}","레벨 입력 지우기":"レベル入力削除","목재":"木材","목표":"目標","목표 레벨":"目標レベル","목표 레벨을 넣어 주세요":"目標レベルを入力してください","방어 시설":"防御施設","번":"回","보유":"所持","보유 {0}":"所持 {0}","보유량":"所持量","보유량 · 생산량":"所持量 · 生産量","부족":"不足","분":"分","사용":"使用","산업":"産業","산업 {0}":"産業 {0}","산업{0}":"産業{0}","선행 조건":"前提条件","시간":"時間","시간 {0}분":"時間 {0}分","시간당 생산량 (정화 온실 합계)":"時間当たり生産量（浄化温室合計）","시즌 건물 계산기":"シーズン建物計算機","시즌 건물 레벨":"シーズン建物レベル","시즌 건물 목표 레벨까지 필요한 공룡 비늘·항독 포자와 남은 시간을 계산합니다":"シーズン建物の目標レベルまでに必要な恐竜の鱗・抗毒胞子と残り時間を計算します","엑셀 기준 기본 수치입니다 (버프·할인 미적용)":"Excel 基準の基本数値です（バフ・割引未適用）","연구소":"研究所","예상 완료 시각:":"予想完了時刻:","예상 완료 시각: {0}":"予想完了時刻: {0}","와치타워":"見張り塔","일":"日","일반 건물 레벨":"一般建物レベル","입력":"入力","저장":"保存","전기":"電気","정밀 부품":"精密部品","정보 센터":"情報センター","정화 온실 I":"浄化温室 I","정화 온실 II":"浄化温室 II","정화 온실 III":"浄化温室 III","정화 온실 IV":"浄化温室 IV","정화 온실(주간 카드)":"浄化温室(週間カード)","지금 바로 가능":"今すぐ可能","철괴":"鉄塊","충분":"十分","칸":"セル","필요 {0} · 보유":"必要 {0} · 所有","필요 {0} · 보유 {1}":"必要 {0} · 所持 {1}","한국어":"韓国語","항독 연구소":"解毒研究所","항독 포자":"解毒胞子","항독 포자 생산량":"解毒胞子生産量","항독 포자 생산량을 넣어 주세요":"解毒胞子の生産量を入力してください","항독 포자가 모일 때까지":"解毒胞子が集まるまで","현재":"現在","현재 레벨":"現在レベル","현재 레벨과 목표 레벨을 넣으면 필요한 자원을 계산합니다. 목표를 비우면 그 건물은 계산하지 않습니다":"現在レベルと目標レベルを入力すると必要な資源を計算します。目標を空欄にするとその建物は計算対象外です","화면":"画面"});
+I18N_LOAD("zh-CN", {"31레벨부터는 산업 단계입니다: 레벨 = 30 + (산업 단계 − 1) × 5 + 칸. 예) 산업 3단계 2칸 = 42":"31级起为工业时代：等级 = 30 + (工业时代 − 1) × 5 + 档。例如）工业时代3阶段 2档 = 42","3단계":"第3阶段","57k, 1.2M 처럼 게임 표기 그대로 넣어도 됩니다":"可直接填入游戏显示，如 57k、1.2M","Lv.{0}: {1} Lv.{2} 필요 (지금 계획 Lv.{3})":"Lv.{0}: 需要 {1} Lv.{2}（当前计划 Lv.{3}）","{0} Lv.{1}: {2} Lv.{3} 필요 (지금 계획 Lv.{4})":"{0} Lv.{1}: 需要 {2} Lv.{3}（当前计划 Lv.{4}）","{0}시간 {1}분":"{0}小时 {1}分","{0}일":"{0}天","{0}칸":"{0}格","건물":"建筑","건물 레벨 입력을 모두 지울까요?":"是否清空所有建筑等级？","건물 목록":"建筑列表","계산기":"计算器","공룡 비늘":"恐龙鳞片","공룡 사냥 포대":"恐龙狩猎炮台","그대로":"保持不变","기본":"默认","다른 조건: {0} Lv.":"其他条件：{0} Lv。","다른 조건: {0} Lv.{1}":"其他条件：{0} Lv.{1}","레벨 입력 지우기":"清空等级输入","목재":"木材","목표":"目标","목표 레벨":"目标等级","목표 레벨을 넣어 주세요":"请输入目标等级","방어 시설":"防御设施","번":"次","보유":"拥有","보유 {0}":"拥有 {0}","보유량":"拥有量","보유량 · 생산량":"拥有量 · 产量","부족":"不足","분":"分","사용":"使用","산업":"工业","산업 {0}":"工业 {0}","산업{0}":"工业{0}","선행 조건":"前置条件","시간":"时间","시간 {0}분":"时间 {0}分","시간당 생산량 (정화 온실 합계)":"每小时产量（净化温室合计）","시즌 건물 계산기":"赛季建筑计算器","시즌 건물 레벨":"赛季建筑等级","시즌 건물 목표 레벨까지 필요한 공룡 비늘·항독 포자와 남은 시간을 계산합니다":"计算到赛季建筑目标等级所需的恐龙鳞片·抗毒孢子以及剩余时间","엑셀 기준 기본 수치입니다 (버프·할인 미적용)":"基于Excel的基础数值（不含增益·折扣）","연구소":"研究所","예상 완료 시각:":"预计完成时间:","예상 완료 시각: {0}":"预计完成时间: {0}","와치타워":"哨塔","일":"天","일반 건물 레벨":"普通建筑等级","입력":"输入","저장":"保存","전기":"电力","정밀 부품":"精密部件","정보 센터":"信息中心","정화 온실 I":"净化温室 I","정화 온실 II":"净化温室 II","정화 온실 III":"净化温室 III","정화 온실 IV":"净化温室 IV","정화 온실(주간 카드)":"净化温室(周卡)","지금 바로 가능":"立即可用","철괴":"铁块","충분":"足够","칸":"格","필요 {0} · 보유":"需要 {0} · 拥有","필요 {0} · 보유 {1}":"需要 {0} · 拥有 {1}","한국어":"韩语","항독 연구소":"抗毒研究所","항독 포자":"抗毒孢子","항독 포자 생산량":"抗毒孢子产量","항독 포자 생산량을 넣어 주세요":"请输入抗毒孢子产量","항독 포자가 모일 때까지":"抗毒孢子攒够还需","현재":"当前","현재 레벨":"当前等级","현재 레벨과 목표 레벨을 넣으면 필요한 자원을 계산합니다. 목표를 비우면 그 건물은 계산하지 않습니다":"输入当前等级和目标等级计算所需资源。目标留空则不计算该建筑。","화면":"屏幕"});
+I18N_LOAD("fr", {"31레벨부터는 산업 단계입니다: 레벨 = 30 + (산업 단계 − 1) × 5 + 칸. 예) 산업 3단계 2칸 = 42":"À partir du niveau 31, c’est la phase industrielle : Niveau = 30 + (phase industrielle − 1) × 5 + case. Ex) Industrie 3e phase 2 cases = 42","3단계":"Étape 3","57k, 1.2M 처럼 게임 표기 그대로 넣어도 됩니다":"Vous pouvez laisser la notation du jeu telle quelle, par ex. 57k, 1.2M","Lv.{0}: {1} Lv.{2} 필요 (지금 계획 Lv.{3})":"Nv.{0} : {1} Nv.{2} requis (plan actuel Nv.{3})","{0} Lv.{1}: {2} Lv.{3} 필요 (지금 계획 Lv.{4})":"{0} Nv.{1} : {2} Nv.{3} requis (plan actuel Nv.{4})","{0}시간 {1}분":"{0} h {1} min","{0}일":"{0} j","{0}칸":"{0} cases","건물":"Bâtiment","건물 레벨 입력을 모두 지울까요?":"Supprimer toutes les saisies de niveau de bâtiment ?","건물 목록":"Liste des bâtiments","계산기":"Calculatrice","공룡 비늘":"Écaille de dinosaure","공룡 사냥 포대":"Canon de chasse aux dinosaures","그대로":"Tel quel","기본":"Par défaut","다른 조건: {0} Lv.":"Autre condition : {0} Nv.","다른 조건: {0} Lv.{1}":"Autre condition : {0} Nv.{1}","레벨 입력 지우기":"Effacer la saisie du niveau","목재":"Bois","목표":"Objectif","목표 레벨":"Niveau cible","목표 레벨을 넣어 주세요":"Veuillez entrer le niveau cible","방어 시설":"Installation de défense","번":"fois","보유":"Possédé","보유 {0}":"Possédé {0}","보유량":"Quantité possédée","보유량 · 생산량":"Quantité possédée · Production","부족":"Manque","분":"min","사용":"Utiliser","산업":"Industrie","산업 {0}":"Industrie {0}","산업{0}":"Industrie{0}","선행 조건":"Condition préalable","시간":"Temps","시간 {0}분":"Temps {0} min","시간당 생산량 (정화 온실 합계)":"Production horaire (total des serres de purification)","시즌 건물 계산기":"Calculateur de bâtiments de saison","시즌 건물 레벨":"Niveau du bâtiment de saison","시즌 건물 목표 레벨까지 필요한 공룡 비늘·항독 포자와 남은 시간을 계산합니다":"Calcule les écailles de dinosaure·spores anti-toxiques et le temps restant nécessaires jusqu'au niveau cible du bâtiment de saison","엑셀 기준 기본 수치입니다 (버프·할인 미적용)":"Valeurs de base selon Excel (sans buffs·réductions)","연구소":"Laboratoire","예상 완료 시각:":"Heure de fin estimée :","예상 완료 시각: {0}":"Heure de fin estimée : {0}","와치타워":"Tour de guet","일":"J","일반 건물 레벨":"Niveau du bâtiment standard","입력":"Saisie","저장":"Enregistrer","전기":"Électricité","정밀 부품":"Pièces de précision","정보 센터":"Centre d'information","정화 온실 I":"Serre de purification I","정화 온실 II":"Serre de purification II","정화 온실 III":"Serre de purification III","정화 온실 IV":"Serre de purification IV","정화 온실(주간 카드)":"Serre de purification (carte hebdomadaire)","지금 바로 가능":"Disponible maintenant","철괴":"Lingot de fer","충분":"Suffisant","칸":"Case","필요 {0} · 보유":"Nécessite {0} · En stock","필요 {0} · 보유 {1}":"Nécessite {0} · En stock {1}","한국어":"Coréen","항독 연구소":"Laboratoire anti-toxine","항독 포자":"Spores antidote","항독 포자 생산량":"Production de spores antidote","항독 포자 생산량을 넣어 주세요":"Veuillez saisir la production de spores antidote","항독 포자가 모일 때까지":"Temps restant pour les spores antidote","현재":"Actuel","현재 레벨":"Niveau actuel","현재 레벨과 목표 레벨을 넣으면 필요한 자원을 계산합니다. 목표를 비우면 그 건물은 계산하지 않습니다":"Entrez le niveau actuel et le niveau cible pour calculer les ressources nécessaires. Laissez la cible vide pour exclure ce bâtiment du calcul.","화면":"Écran"});
+I18N_LOAD("ar", {"31레벨부터는 산업 단계입니다: 레벨 = 30 + (산업 단계 − 1) × 5 + 칸. 예) 산업 3단계 2칸 = 42":"من المستوى 31 تبدأ المرحلة الصناعية: المستوى = 30 + (المرحلة الصناعية − 1) × 5 + الخانة. مثال) الصناعة المرحلة 3 الخانة 2 = 42","3단계":"المرحلة 3","57k, 1.2M 처럼 게임 표기 그대로 넣어도 됩니다":"يمكنك إدخال القيم كما تظهر في اللعبة مثل 57k, 1.2M","Lv.{0}: {1} Lv.{2} 필요 (지금 계획 Lv.{3})":"المستوى {0}: {1} المستوى {2} مطلوب (الخطة الحالية المستوى {3})","{0} Lv.{1}: {2} Lv.{3} 필요 (지금 계획 Lv.{4})":"{0} المستوى {1}: {2} المستوى {3} مطلوب (الخطة الحالية المستوى {4})","{0}시간 {1}분":"{0} ساعة {1} دقيقة","{0}일":"{0} يوم","{0}칸":"خانة {0}","건물":"مبنى","건물 레벨 입력을 모두 지울까요?":"هل تريد مسح جميع مدخلات مستوى المبنى؟","건물 목록":"قائمة المباني","계산기":"آلة حاسبة","공룡 비늘":"قشور الديناصور","공룡 사냥 포대":"مدفع صيد الديناصورات","그대로":"كما هو","기본":"افتراضي","다른 조건: {0} Lv.":"شرط آخر: المستوى {0}.","다른 조건: {0} Lv.{1}":"شرط آخر: {0} المستوى {1}","레벨 입력 지우기":"مسح إدخال المستوى","목재":"خشب","목표":"هدف","목표 레벨":"المستوى المستهدف","목표 레벨을 넣어 주세요":"يرجى إدخال المستوى المستهدف","방어 시설":"منشأة الدفاع","번":"مرة","보유":"متوفر","보유 {0}":"متوفر {0}","보유량":"الكمية المتوفرة","보유량 · 생산량":"الكمية المتوفرة · الإنتاج","부족":"غير كافٍ","분":"دقيقة","사용":"استخدام","산업":"صناعة","산업 {0}":"صناعة {0}","산업{0}":"صناعة{0}","선행 조건":"المتطلبات المسبقة","시간":"وقت","시간 {0}분":"وقت {0} دقيقة","시간당 생산량 (정화 온실 합계)":"الإنتاج في الساعة (مجموع الدفيئات المطهرة)","시즌 건물 계산기":"حاسبة مباني الموسم","시즌 건물 레벨":"مستوى مبنى الموسم","시즌 건물 목표 레벨까지 필요한 공룡 비늘·항독 포자와 남은 시간을 계산합니다":"يحسب قشور الديناصور وأبواغ المضاد للسم والوقت المتبقي للوصول إلى مستوى مبنى الموسم","엑셀 기준 기본 수치입니다 (버프·할인 미적용)":"القيم الأساسية وفقًا للإكسل (بدون تطبيق البوفر أو الخصم)","연구소":"المختبر","예상 완료 시각:":"وقت الانتهاء المتوقع:","예상 완료 시각: {0}":"وقت الانتهاء المتوقع: {0}","와치타워":"برج المراقبة","일":"يوم","일반 건물 레벨":"مستوى المبنى العام","입력":"إدخال","저장":"حفظ","전기":"كهرباء","정밀 부품":"أجزاء دقيقة","정보 센터":"مركز المعلومات","정화 온실 I":"دفيئة التطهير I","정화 온실 II":"دفيئة التطهير II","정화 온실 III":"دفيئة التطهير III","정화 온실 IV":"دفيئة التطهير IV","정화 온실(주간 카드)":"دفيئة التطهير (البطاقة الأسبوعية)","지금 바로 가능":"متاح الآن","철괴":"قضيب حديد","충분":"كافٍ","칸":"خانة","필요 {0} · 보유":"مطلوب {0} · المتوفر","필요 {0} · 보유 {1}":"مطلوب {0} · المتوفر {1}","한국어":"الكورية","항독 연구소":"معمل مكافحة السم","항독 포자":"جراثيم مضادة للسم","항독 포자 생산량":"إنتاج جراثيم مضادة للسم","항독 포자 생산량을 넣어 주세요":"الرجاء إدخال إنتاج جراثيم مضادة للسم","항독 포자가 모일 때까지":"حتى تتجمع جراثيم مضادة للسم","현재":"الحالي","현재 레벨":"المستوى الحالي","현재 레벨과 목표 레벨을 넣으면 필요한 자원을 계산합니다. 목표를 비우면 그 건물은 계산하지 않습니다":"أدخل المستوى الحالي والمستوى المستهدف لحساب الموارد المطلوبة. إذا تركت الهدف فارغًا، لن يتم حساب ذلك المبنى.","화면":"الشاشة"});
+const BLD_SEASON = [{"id":1021000,"name":"정화 온실 I","names":["정화 온실 I"],"max":30,"cost":[[700,0],[1400,0],[2800,0],[5600,0],[11200,0],[16800,0],[25200,0],[37800,0],[56700,0],[85100,0],[93600,0],[102900,0],[113200,0],[124500,0],[137000,0],[150700,0],[165701,0],[182301,0],[200501,0],[220600,0],[231600,0],[243200,0],[255400,0],[268101,0],[281501,0],[295600,0],[310400,0],[325901,0],[342200,0],[359301,0]],"pre":[[["와치타워",10]],[["와치타워",10]],[["와치타워",10]],[["와치타워",10]],[["와치타워",10]],[["와치타워",10]],[["와치타워",10]],[["와치타워",10]],[["와치타워",10]],[["와치타워",10]],[["와치타워",10]],[["와치타워",10]],[["와치타워",10]],[["와치타워",10]],[["와치타워",10]],[["와치타워",10]],[["와치타워",10]],[["와치타워",10]],[["와치타워",10]],[["와치타워",10]],[["와치타워",10]],[["와치타워",10]],[["와치타워",10]],[["와치타워",10]],[["와치타워",10]],[["와치타워",10]],[["와치타워",10]],[["와치타워",10]],[["와치타워",10]],[["와치타워",10]]]},{"id":1022000,"name":"정화 온실 II","names":["정화 온실 II"],"max":30,"cost":[[700,0],[1400,0],[2800,0],[5600,0],[11200,0],[16800,0],[25200,0],[37800,0],[56700,0],[85100,0],[93600,0],[102900,0],[113200,0],[124500,0],[137000,0],[150700,0],[165701,0],[182301,0],[200501,0],[220600,0],[231600,0],[243200,0],[255400,0],[268101,0],[281501,0],[295600,0],[310400,0],[325901,0],[342200,0],[359301,0]],"pre":[[["정화 온실 I",15]],[["정화 온실 I",15]],[["정화 온실 I",15]],[["정화 온실 I",15]],[["정화 온실 I",15]],[["정화 온실 I",15]],[["정화 온실 I",15]],[["정화 온실 I",15]],[["정화 온실 I",15]],[["정화 온실 I",15]],[["정화 온실 I",15]],[["정화 온실 I",15]],[["정화 온실 I",15]],[["정화 온실 I",15]],[["정화 온실 I",15]],[["정화 온실 I",15]],[["정화 온실 I",15]],[["정화 온실 I",15]],[["정화 온실 I",15]],[["정화 온실 I",15]],[["정화 온실 I",15]],[["정화 온실 I",15]],[["정화 온실 I",15]],[["정화 온실 I",15]],[["정화 온실 I",15]],[["정화 온실 I",15]],[["정화 온실 I",15]],[["정화 온실 I",15]],[["정화 온실 I",15]],[["정화 온실 I",15]]]},{"id":1023000,"name":"정화 온실 III","names":["정화 온실 III"],"max":30,"cost":[[700,0],[1400,0],[2800,0],[5600,0],[11200,0],[16800,0],[25200,0],[37800,0],[56700,0],[85100,0],[93600,0],[102900,0],[113200,0],[124500,0],[137000,0],[150700,0],[165701,0],[182301,0],[200501,0],[220600,0],[231600,0],[243200,0],[255400,0],[268101,0],[281501,0],[295600,0],[310400,0],[325901,0],[342200,0],[359301,0]],"pre":[[["정화 온실 II",15]],[["정화 온실 II",15]],[["정화 온실 II",15]],[["정화 온실 II",15]],[["정화 온실 II",15]],[["정화 온실 II",15]],[["정화 온실 II",15]],[["정화 온실 II",15]],[["정화 온실 II",15]],[["정화 온실 II",15]],[["정화 온실 II",15]],[["정화 온실 II",15]],[["정화 온실 II",15]],[["정화 온실 II",15]],[["정화 온실 II",15]],[["정화 온실 II",15]],[["정화 온실 II",15]],[["정화 온실 II",15]],[["정화 온실 II",15]],[["정화 온실 II",15]],[["정화 온실 II",15]],[["정화 온실 II",15]],[["정화 온실 II",15]],[["정화 온실 II",15]],[["정화 온실 II",15]],[["정화 온실 II",15]],[["정화 온실 II",15]],[["정화 온실 II",15]],[["정화 온실 II",15]],[["정화 온실 II",15]]]},{"id":1024000,"name":"정화 온실 IV","names":["정화 온실 IV"],"max":30,"cost":[[700,0],[1400,0],[2800,0],[5600,0],[11200,0],[16800,0],[25200,0],[37800,0],[56700,0],[85100,0],[93600,0],[102900,0],[113200,0],[124500,0],[137000,0],[150700,0],[165701,0],[182301,0],[200501,0],[220600,0],[231600,0],[243200,0],[255400,0],[268101,0],[281501,0],[295600,0],[310400,0],[325901,0],[342200,0],[359301,0]],"pre":[[["정화 온실 III",15]],[["정화 온실 III",15]],[["정화 온실 III",15]],[["정화 온실 III",15]],[["정화 온실 III",15]],[["정화 온실 III",15]],[["정화 온실 III",15]],[["정화 온실 III",15]],[["정화 온실 III",15]],[["정화 온실 III",15]],[["정화 온실 III",15]],[["정화 온실 III",15]],[["정화 온실 III",15]],[["정화 온실 III",15]],[["정화 온실 III",15]],[["정화 온실 III",15]],[["정화 온실 III",15]],[["정화 온실 III",15]],[["정화 온실 III",15]],[["정화 온실 III",15]],[["정화 온실 III",15]],[["정화 온실 III",15]],[["정화 온실 III",15]],[["정화 온실 III",15]],[["정화 온실 III",15]],[["정화 온실 III",15]],[["정화 온실 III",15]],[["정화 온실 III",15]],[["정화 온실 III",15]],[["정화 온실 III",15]]]},{"id":1025000,"name":"정화 온실(주간 카드)","names":["정화 온실(주간 카드)"],"max":30,"cost":[[700,0],[1400,0],[2800,0],[5600,0],[11200,0],[16800,0],[25200,0],[37800,0],[56700,0],[85100,0],[93600,0],[102900,0],[113200,0],[124500,0],[137000,0],[150700,0],[165701,0],[182301,0],[200501,0],[220600,0],[231600,0],[243200,0],[255400,0],[268101,0],[281501,0],[295600,0],[310400,0],[325901,0],[342200,0],[359301,0]],"pre":[[["와치타워",10]],[["와치타워",10]],[["와치타워",10]],[["와치타워",10]],[["와치타워",10]],[["와치타워",10]],[["와치타워",10]],[["와치타워",10]],[["와치타워",10]],[["와치타워",10]],[["와치타워",10]],[["정화 온실 II",11]],[["정화 온실 II",11]],[["정화 온실 II",11]],[["정화 온실 II",11]],[["정화 온실 II",11]],[["정화 온실 II",11]],[["정화 온실 II",11]],[["정화 온실 II",11]],[["정화 온실 II",11]],[["정화 온실 II",11]],[["정화 온실 II",11]],[["정화 온실 II",11]],[["정화 온실 II",11]],[["정화 온실 II",11]],[["정화 온실 II",11]],[["정화 온실 II",11]],[["정화 온실 II",11]],[["정화 온실 II",11]],[["정화 온실 II",11]]]},{"id":1026000,"name":"항독 연구소","names":["항독 연구소"],"max":30,"cost":[[0,5000],[0,16000],[0,32000],[0,53000],[0,77000],[0,105000],[0,137000],[0,171000],[0,209000],[0,251000],[0,295000],[0,342000],[0,391000],[0,444000],[0,499000],[0,557000],[0,618000],[0,681000],[0,746000],[0,814000],[0,885000],[0,957000],[0,1033000],[0,1110000],[0,1190000],[0,1272000],[0,1356000],[0,1443000],[0,1531000],[0,1622000]],"pre":[[["와치타워",10]],[["와치타워",10]],[["와치타워",10]],[["와치타워",10]],[["와치타워",10]],[["와치타워",10]],[["와치타워",10]],[["와치타워",10]],[["와치타워",10]],[["와치타워",10]],[["와치타워",10]],[["와치타워",10]],[["와치타워",10]],[["와치타워",10]],[["와치타워",10]],[["와치타워",10]],[["와치타워",10]],[["와치타워",10]],[["와치타워",10]],[["와치타워",10]],[["와치타워",10]],[["와치타워",10]],[["와치타워",10]],[["와치타워",10]],[["와치타워",10]],[["와치타워",10]],[["와치타워",10]],[["와치타워",10]],[["와치타워",10]],[["와치타워",10]]]},{"id":1027000,"name":"방어 시설","names":["방어 시설"],"max":30,"cost":[[0,0],[8500,16800],[17000,33600],[35000,67200],[70000,134400],[110000,188200],[150000,244600],[230000,293500],[350000,352200],[450000,422700],[500000,507200],[500000,608700],[500000,730400],[500000,750000],[500000,750000],[500000,750000],[500000,750000],[500000,750000],[500000,750000],[500000,750000],[750000,1000000],[750000,1000000],[750000,1000000],[750000,1000000],[750000,1000000],[750000,1500000],[750000,1500000],[750000,1500000],[750000,1500000],[750000,1500000]],"pre":[[["항독 연구소",30]],[["항독 연구소",30]],[["항독 연구소",30]],[["항독 연구소",30]],[["항독 연구소",30]],[["항독 연구소",30]],[["항독 연구소",30]],[["항독 연구소",30]],[["항독 연구소",30]],[["항독 연구소",30]],[["항독 연구소",30]],[["항독 연구소",30]],[["항독 연구소",30]],[["항독 연구소",30]],[["항독 연구소",30]],[["항독 연구소",30]],[["항독 연구소",30]],[["항독 연구소",30]],[["항독 연구소",30]],[["항독 연구소",30]],[["항독 연구소",30]],[["항독 연구소",30]],[["항독 연구소",30]],[["항독 연구소",30]],[["항독 연구소",30]],[["항독 연구소",30]],[["항독 연구소",30]],[["항독 연구소",30]],[["항독 연구소",30]],[["항독 연구소",30]]]},{"id":1028000,"name":"공룡 사냥 포대","names":["공룡 사냥 포대"],"max":30,"cost":[[0,0],[8500,16800],[17000,33600],[35000,67200],[70000,134400],[110000,188200],[150000,244600],[230000,293500],[350000,352200],[450000,422700],[500000,507200],[500000,608700],[500000,730400],[500000,750000],[500000,750000],[500000,750000],[500000,750000],[500000,750000],[500000,750000],[500000,750000],[750000,1000000],[750000,1000000],[750000,1000000],[750000,1000000],[750000,1000000],[750000,1500000],[750000,1500000],[750000,1500000],[750000,1500000],[750000,1500000]],"pre":[[["항독 연구소",30]],[["항독 연구소",30]],[["항독 연구소",30]],[["항독 연구소",30]],[["항독 연구소",30]],[["항독 연구소",30]],[["항독 연구소",30]],[["항독 연구소",30]],[["항독 연구소",30]],[["항독 연구소",30]],[["항독 연구소",30]],[["항독 연구소",30]],[["항독 연구소",30]],[["항독 연구소",30]],[["항독 연구소",30]],[["항독 연구소",30]],[["항독 연구소",30]],[["항독 연구소",30]],[["항독 연구소",30]],[["항독 연구소",30]],[["항독 연구소",30]],[["항독 연구소",30]],[["항독 연구소",30]],[["항독 연구소",30]],[["항독 연구소",30]],[["항독 연구소",30]],[["항독 연구소",30]],[["항독 연구소",30]],[["항독 연구소",30]],[["항독 연구소",30]]]},{"id":1029000,"name":"정보 센터","names":["정보 센터"],"max":10,"cost":[[0,0],[0,5000000],[0,7500000],[0,7500000],[0,7500000],[0,15000000],[0,15000000],[0,15000000],[0,15000000],[0,20000000]],"pre":[[["와치타워",30]],[["항독 연구소",30]],[["항독 연구소",30]],[["항독 연구소",30]],[["항독 연구소",30]],[["항독 연구소",30]],[["항독 연구소",30]],[["항독 연구소",30]],[["항독 연구소",30]],[["항독 연구소",30]]]}];
+const BLD_GENERAL = [];
+
+/* 건물 계산기 (시즌 건물 / 일반 건물) - 엑셀 DarkWar_건물_필요자원.xlsx 기반.
+   프로그램(webui)과 웹페이지(web/season, tools/build_season_web.py)가 같은 파일을 쓴다.
+   필요: buildings_data.js (BLD_SEASON, BLD_GENERAL). 화면 글자는 한국어 → 양쪽 모두 i18n.js 가 번역.
+   BldCalc.season(root, st, save) / BldCalc.general(root, st, save): st = 저장할 입력값 객체, save() = 저장. */
+"use strict";
+
+const BldCalc = (() => {
+  const SEASON_RES = ["공룡 비늘", "항독 포자"];
+  const GENERAL_RES = ["목재", "철괴", "전기", "정밀 부품"];
+  const B_IDX = 1;  // 시간 계산은 항독 포자만 (사용자 요청)
+
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  // 숫자, 쉼표, 게임 표기(57k, 1.2M, 3G)를 받는다. 비었거나 읽을 수 없으면 0
+  const num = (v) => {
+    const s = String(v ?? "").replace(/[,\s]/g, "");
+    const m = s.match(/^(\d+\.?\d*|\.\d+)([kmg]?)(?:\/h)?$/i);
+    return m ? Number(m[1]) * { "": 1, k: 1e3, m: 1e6, g: 1e9 }[m[2].toLowerCase()] : 0;
+  };
+  const full = (n) => new Intl.NumberFormat("en-US").format(Math.round(n));
+  const short = (n) => {
+    if (!n) return "-";
+    for (const [d, u] of [[1e9, "G"], [1e6, "M"], [1e3, "K"]]) if (n >= d) return (n / d).toFixed(n >= d * 100 ? 0 : 1).replace(/\.0$/, "") + u;
+    return String(n);
+  };
+  const lvl = (v, max) => { const n = parseInt(v); return Number.isFinite(n) ? Math.max(0, Math.min(max, n)) : null; };
+
+  /** 레벨 cur → tg 에 드는 자원 합 (cost[i] = 레벨 i → i+1) */
+  function cost(b, cur, tg, k) {
+    const out = new Array(k).fill(0);
+    for (let i = cur; i < tg; i++) b.cost[i].forEach((v, j) => { out[j] += v; });
+    return out;
+  }
+  function plan(list, st) {
+    return list.map((b) => {
+      const r = (st.rows || {})[b.id] || {};
+      const cur = lvl(r.cur, b.max) ?? 0, tg = lvl(r.tg, b.max);
+      return { b, cur, tg, on: tg !== null && tg > cur };
+    });
+  }
+
+  // 남은 시간: 'N일' 과 'N시간 N분' 을 따로 두어야 번역표({0}일 / {0}시간 {1}분)에 맞는다
+  function duration(hours) {
+    const t = Math.ceil(hours * 60), d = Math.floor(t / 1440), r = t % 1440;
+    return (d > 0 ? `<span>${d}일</span> ` : "") + `<span>${Math.floor(r / 60)}시간 ${r % 60}분</span>`;
+  }
+  function finishAt(hours) {
+    const f = new Date(Date.now() + hours * 3600e3), p = (n) => String(n).padStart(2, "0");
+    return `${f.getFullYear()}-${p(f.getMonth() + 1)}-${p(f.getDate())} ${p(f.getHours())}:${p(f.getMinutes())}`;
+  }
+
+  /** 목표 레벨에 필요한 선행 조건 중 아직 못 맞춘 것 (시즌 건물끼리) + 시즌 밖 조건(와치타워 등) */
+  function prereqs(rows) {
+    const byName = new Map(rows.map((x) => [x.b.name, x]));
+    const miss = new Map(), other = new Map();
+    for (const x of rows) {
+      if (!x.on) continue;
+      for (let i = x.cur; i < x.tg; i++) {
+        for (const [pn, pl] of x.b.pre[i]) {
+          const y = byName.get(pn);
+          if (!y) { other.set(pn, Math.max(other.get(pn) || 0, pl)); continue; }
+          const planned = y.on ? y.tg : y.cur;
+          const key = `${x.b.name}|${pn}`;
+          if (planned < pl && (!miss.has(key) || miss.get(key).pl < pl)) miss.set(key, { at: x.b.name, lv: i + 1, pn, pl, planned });
+        }
+      }
+    }
+    return { miss: [...miss.values()], other: [...other.entries()] };
+  }
+
+  const CSS = `
+.bc { display:grid; gap:16px; grid-template-columns:minmax(0,1.5fr) minmax(0,1fr); align-items:start; }
+.bc-card { background:var(--card); border-radius:var(--radius,18px); padding:16px 18px; box-shadow:var(--shadow,none); min-width:0; }
+.bc-card h3 { margin:0; font-size:15px; }
+.bc-sub { color:var(--text-3); font-size:12px; margin:2px 0 12px; }
+.bc-tbl { width:100%; border-collapse:collapse; font-size:13px; }
+.bc-tbl th { font-weight:600; color:var(--text-2); font-size:12px; padding:6px 4px; text-align:right; background:var(--card-2); }
+.bc-tbl th:first-child, .bc-tbl td:first-child { text-align:left; }
+.bc-tbl td { padding:5px 4px; border-bottom:1px solid var(--line); text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums; }
+.bc-tbl tr.on td { background:var(--accent-soft); }
+.bc-tbl td.nm { white-space:normal; font-weight:600; }
+.bc-tbl td.nm small { display:block; font-weight:400; color:var(--text-3); font-size:11px; }
+.bc-in { width:100%; height:34px; border-radius:9px; border:1px solid var(--line); background:var(--card-2); color:var(--text); padding:0 8px; font:inherit; outline:none; }
+.bc-in:focus { border-color:var(--accent); background:var(--card); }
+.bc-tbl .bc-in { width:52px; text-align:center; padding:0 2px; font-weight:700; }
+.bc-row { display:grid; grid-template-columns:118px minmax(0,1fr); gap:10px; align-items:center; margin-bottom:10px; }
+.bc-row label { color:var(--text-2); font-size:13px; }
+.bc-hint { color:var(--text-3); font-size:11.5px; margin-top:4px; }
+.bc-sum { display:grid; gap:8px; margin-top:4px; }
+.bc-res { display:grid; grid-template-columns:1fr auto; gap:2px 10px; padding:10px 12px; border-radius:12px; background:var(--card-2); font-size:13px; font-variant-numeric:tabular-nums; }
+.bc-res b { font-size:15px; }
+.bc-res .lack { color:var(--crit-ink,#c33); }
+.bc-res .ok { color:var(--good-ink,#0a7); }
+.bc-big { padding:14px; border-radius:14px; background:var(--accent-soft); margin-top:8px; }
+.bc-big .v { font-size:26px; font-weight:800; color:var(--accent); line-height:1.3; }
+.bc-warn { margin-top:12px; padding:10px 12px; border-radius:12px; background:var(--warn-bg); color:var(--warn-ink); font-size:12.5px; }
+.bc-warn div + div { margin-top:3px; }
+.bc-acts { display:flex; gap:8px; justify-content:flex-end; margin-top:12px; flex-wrap:wrap; }
+.bc-btn { height:32px; padding:0 12px; border-radius:9px; border:1px solid var(--line); background:var(--card); color:var(--text); cursor:pointer; font:inherit; font-size:12.5px; }
+@media (max-width: 900px) { .bc { grid-template-columns:minmax(0,1fr); } }
+@media (max-width: 420px) { .bc-card { padding:14px 10px; } .bc-tbl { font-size:12px; } .bc-tbl .bc-in { width:44px; } .bc-row { grid-template-columns:100px minmax(0,1fr); } }
+`;
+  function style() {
+    if (document.getElementById("bc-css")) return;
+    const s = document.createElement("style"); s.id = "bc-css"; s.textContent = CSS; document.head.appendChild(s);
+  }
+
+  function table(rows, res, nameNote) {
+    const head = res.map((r) => `<th>${esc(r)}</th>`).join("");
+    const body = rows.map((x, i) => `<tr data-i="${i}">
+      <td class="nm">${esc(x.b.name)}${nameNote ? nameNote(x.b) : ""}</td>
+      <td><input class="bc-in" data-k="cur" data-i="${i}" type="number" inputmode="numeric" min="0" max="${x.b.max}" placeholder="0" aria-label="현재 레벨"></td>
+      <td><input class="bc-in" data-k="tg" data-i="${i}" type="number" inputmode="numeric" min="0" max="${x.b.max}" placeholder="-" aria-label="목표 레벨"></td>
+      ${res.map((_, j) => `<td class="c${j}">-</td>`).join("")}</tr>`).join("");
+    return `<div style="overflow-x:auto"><table class="bc-tbl"><thead><tr><th>건물</th><th>현재</th><th>목표</th>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
+  }
+
+  /** 공통: 표 입력 연결. list = 건물 목록, k = 자원 수, onCalc(plan) = 결과 갱신 */
+  function bindTable(root, list, st, save, k, onCalc) {
+    st.rows = st.rows || {};
+    const calc = () => {
+      const rows = plan(list, st);
+      rows.forEach((x, i) => {
+        const tr = root.querySelector(`tr[data-i="${i}"]`);
+        const c = x.on ? cost(x.b, x.cur, x.tg, k) : null;
+        tr.classList.toggle("on", x.on);
+        for (let j = 0; j < k; j++) tr.querySelector(`.c${j}`).textContent = c ? short(c[j]) : "-";
+      });
+      onCalc(rows);
+    };
+    root.querySelectorAll(".bc-tbl .bc-in").forEach((el) => {
+      const b = list[+el.dataset.i], r = st.rows[b.id] || {};
+      el.value = r[el.dataset.k] ?? "";
+      el.oninput = () => { (st.rows[b.id] = st.rows[b.id] || {})[el.dataset.k] = el.value; save(); calc(); };
+      el.onchange = () => { const v = lvl(el.value, b.max); if (el.value !== "" && v !== null && String(v) !== el.value) { el.value = v; el.oninput(); } };
+    });
+    return calc;
+  }
+  function haveRows(res, st, idp) {
+    st.have = st.have || [];
+    return res.map((r, j) => `<div class="bc-row"><label for="${idp}${j}">보유 ${esc(r)}</label><input class="bc-in" id="${idp}${j}" data-j="${j}" inputmode="decimal" autocomplete="off" placeholder="0"></div>`).join("");
+  }
+  function bindHave(root, idp, n, st, save, calc) {
+    for (let j = 0; j < n; j++) {
+      const el = root.querySelector(`#${idp}${j}`);
+      el.value = st.have[j] ?? "";
+      el.oninput = () => { st.have[j] = el.value; save(); calc(); };
+    }
+  }
+  function totals(rows, k) {
+    const need = new Array(k).fill(0);
+    rows.forEach((x) => { if (x.on) cost(x.b, x.cur, x.tg, k).forEach((v, j) => { need[j] += v; }); });
+    return need;
+  }
+  function resBox(name, need, have) {
+    const lack = Math.max(0, need - have);
+    return `<div class="bc-res"><span>${esc(name)}</span><b class="${lack ? "lack" : "ok"}">${lack ? "부족 " + full(lack) : "충분"}</b>
+      <span class="bc-hint" style="margin:0">필요 ${full(need)} · 보유 ${full(have)}</span><span></span></div>`;
+  }
+
+  // ================================================================== 시즌 건물
+  function season(root, st, save) {
+    style();
+    const list = BLD_SEASON;
+    root.innerHTML = `<div class="bc">
+      <div class="bc-card"><h3>시즌 건물 레벨</h3>
+        <div class="bc-sub">현재 레벨과 목표 레벨을 넣으면 필요한 자원을 계산합니다. 목표를 비우면 그 건물은 계산하지 않습니다</div>
+        ${table(plan(list, st), SEASON_RES)}
+        <div class="bc-acts"><button class="bc-btn" id="bc-clear">레벨 입력 지우기</button></div></div>
+      <div class="bc-card"><h3>보유량 · 생산량</h3><div class="bc-sub">57k, 1.2M 처럼 게임 표기 그대로 넣어도 됩니다</div>
+        ${haveRows(SEASON_RES, st, "bc-h")}
+        <div class="bc-row"><label for="bc-prod">항독 포자 생산량</label><div><input class="bc-in" id="bc-prod" inputmode="decimal" autocomplete="off" placeholder="0">
+          <div class="bc-hint">시간당 생산량 (정화 온실 합계)</div></div></div>
+        <div class="bc-sum" id="bc-sum"></div>
+        <div class="bc-big"><div class="bc-hint" style="margin:0">항독 포자가 모일 때까지</div><div class="v" id="bc-dur">-</div><div class="bc-hint" id="bc-fin"></div></div>
+        <div id="bc-warn"></div></div>
+    </div>`;
+    const calc = bindTable(root, list, st, save, 2, (rows) => {
+      const need = totals(rows, 2), have = SEASON_RES.map((_, j) => num(st.have[j]));
+      root.querySelector("#bc-sum").innerHTML = SEASON_RES.map((r, j) => resBox(r, need[j], have[j])).join("");
+      const lack = Math.max(0, need[B_IDX] - have[B_IDX]), prod = num(st.prod);
+      const dur = root.querySelector("#bc-dur"), fin = root.querySelector("#bc-fin");
+      if (!rows.some((x) => x.on)) { dur.textContent = "-"; fin.textContent = "목표 레벨을 넣어 주세요"; }
+      else if (!lack) { dur.textContent = "지금 바로 가능"; fin.textContent = ""; }
+      else if (!prod) { dur.textContent = "-"; fin.textContent = "항독 포자 생산량을 넣어 주세요"; }
+      else { const h = lack / prod; dur.innerHTML = duration(h); fin.textContent = `예상 완료 시각: ${finishAt(h)}`; }
+      const p = prereqs(rows);
+      const lines = p.miss.map((m) => `<div>${esc(m.at)} Lv.${m.lv}: ${esc(m.pn)} Lv.${m.pl} 필요 (지금 계획 Lv.${m.planned})</div>`)
+        .concat(p.other.map(([n, l]) => `<div>다른 조건: ${esc(n)} Lv.${l}</div>`));
+      root.querySelector("#bc-warn").innerHTML = lines.length ? `<div class="bc-warn"><div><b>선행 조건</b></div>${lines.join("")}</div>` : "";
+    });
+    bindHave(root, "bc-h", 2, st, save, calc);
+    const prod = root.querySelector("#bc-prod");
+    prod.value = st.prod ?? "";
+    prod.oninput = () => { st.prod = prod.value; save(); calc(); };
+    root.querySelector("#bc-clear").onclick = () => {
+      if (!confirm("건물 레벨 입력을 모두 지울까요?")) return;
+      st.rows = {}; save(); season(root, st, save);
+    };
+    calc();
+    // 완료 시각이 현재 시각을 따라가게. root(#page)는 다른 화면에서도 그대로 남으므로 이 화면의 상자로 확인한다
+    const box = root.firstElementChild;
+    clearInterval(season._t); season._t = setInterval(() => { if (box.isConnected) calc(); else clearInterval(season._t); }, 30000);
+  }
+
+  // ================================================================== 일반 건물
+  function general(root, st, save) {
+    style();
+    const list = BLD_GENERAL;
+    const note = (b) => (b.names.length > 1 ? `<small>${esc(b.names.join(" → "))}</small>` : "") + (b.max > 30 ? `<small>Lv.${b.max}</small>` : "");
+    root.innerHTML = `<div class="bc">
+      <div class="bc-card"><h3>일반 건물 레벨</h3>
+        <div class="bc-sub">31레벨부터는 산업 단계입니다: 레벨 = 30 + (산업 단계 − 1) × 5 + 칸. 예) 산업 3단계 2칸 = 42</div>
+        ${table(plan(list, st), GENERAL_RES, note)}
+        <div class="bc-acts"><button class="bc-btn" id="bc-clear">레벨 입력 지우기</button></div></div>
+      <div class="bc-card"><h3>보유량</h3><div class="bc-sub">57k, 1.2M 처럼 게임 표기 그대로 넣어도 됩니다</div>
+        ${haveRows(GENERAL_RES, st, "bc-g")}
+        <div class="bc-sum" id="bc-sum"></div><div class="bc-hint" style="margin-top:10px">엑셀 기준 기본 수치입니다 (버프·할인 미적용)</div></div>
+    </div>`;
+    const calc = bindTable(root, list, st, save, 4, (rows) => {
+      const need = totals(rows, 4), have = GENERAL_RES.map((_, j) => num(st.have[j]));
+      root.querySelector("#bc-sum").innerHTML = GENERAL_RES.map((r, j) => resBox(r, need[j], have[j])).join("");
+    });
+    bindHave(root, "bc-g", 4, st, save, calc);
+    root.querySelector("#bc-clear").onclick = () => {
+      if (!confirm("건물 레벨 입력을 모두 지울까요?")) return;
+      st.rows = {}; save(); general(root, st, save);
+    };
+    calc();
+  }
+
+  return { season, general, num, cost };
+})();
+
+
+(() => {
+  const KEY = "dwSeasonBld_v1", LKEY = "dwLang", TKEY = "dwTheme";
+  let st = {};
+  try { st = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { st = {}; }
+  let t = 0;
+  const save = () => { clearTimeout(t); t = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }, 200); };
+  window.addEventListener("pagehide", () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} });
+
+  const theme = (v) => { document.documentElement.classList.toggle("dark", v === "dark"); localStorage.setItem(TKEY, v); };
+  theme(localStorage.getItem(TKEY) || "dark");
+  document.getElementById("theme").onclick = () => theme(document.documentElement.classList.contains("dark") ? "light" : "dark");
+
+  const sel = document.getElementById("lang");
+  sel.innerHTML = LANG_LIST.map(([c, n]) => `<option value="${c}">${n}</option>`).join("");
+  sel.value = localStorage.getItem(LKEY) || I18N.guess();
+  sel.onchange = () => { localStorage.setItem(LKEY, sel.value); location.reload(); };  // 한국어로 되돌릴 때도 깔끔하게
+
+  BldCalc.season(document.getElementById("app"), st, save);
+  I18N.use(sel.value).then(() => { document.title = I18N.t(document.title); });
+})();
+
+</script>
 </body>
 </html>
